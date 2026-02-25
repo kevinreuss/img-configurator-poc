@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>POC</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Fabric.js -->
+    <script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>
+
+    <style>
+      :root {
+        --white: #ffffff;
+        --offwhite: #f9f9f9;
+        --black: #1a1a1a;
+        --border: #e5e5e5;
+        --muted: #777;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          sans-serif;
+        color: var(--black);
+        background: var(--offwhite);
+      }
+
+      header {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        font-family: "Playfair Display", serif;
+        letter-spacing: 0.2px;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      main {
+        display: flex;
+        gap: 18px;
+        padding: 18px;
+        /* max-width: 1200px; */
+        margin: 0 auto;
+      }
+
+      .panel {
+        width: 340px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .canvasWrap {
+        flex: 1;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        min-height: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .sectionTitle {
+        font-family: "Playfair Display", serif;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: -6px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--offwhite);
+        cursor: pointer;
+        transition:
+          border-color 0.3s,
+          transform 0.2s;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 86px;
+      }
+      .card:hover {
+        border-color: #cfcfcf;
+        transform: translateY(-1px);
+      }
+      .card.active {
+        border-color: var(--black);
+      }
+      .thumb {
+        width: 100%;
+        height: 70px;
+        border-radius: 10px;
+        background: #fff;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .label {
+        font-size: 12px;
+        color: var(--black);
+        font-weight: 500;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .pill {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .field {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      input[type="number"],
+      input[type="range"] {
+        width: 100%;
+      }
+      input[type="number"] {
+        padding: 10px 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        outline: none;
+        font-size: 13px;
+        background: var(--white);
+      }
+      input[type="number"]:focus {
+        border-color: #cfcfcf;
+      }
+
+      .btn {
+        width: 100%;
+        border: 1px solid var(--black);
+        background: var(--black);
+        color: var(--white);
+        padding: 12px 12px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-weight: 500;
+        transition:
+          background 0.3s,
+          color 0.3s,
+          border-color 0.3s;
+      }
+      .btn:hover {
+        background: #2a2a2a;
+        border-color: #2a2a2a;
+      }
+      .btn.secondary {
+        background: var(--white);
+        color: var(--black);
+        border: 1px solid var(--border);
+      }
+      .btn.secondary:hover {
+        background: #f3f3f3;
+        border-color: #d8d8d8;
+      }
+
+      .canvasTopBar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px 2px 10px 2px;
+        border-bottom: 1px solid var(--border);
+      }
+      .canvasTopBar .mini {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      #c {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--offwhite);
+      }
+
+      footer {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 10px 18px 20px 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      @media (max-width: 980px) {
+        main {
+          flex-direction: column;
+        }
+        .panel {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- <header>
+      <div>
+        <div class="brand">Mockup Widget</div>
+        <div class="sub">
+          POC – Hintergrund wählen, Logo wählen, Zone einstellen, Logo
+          positionieren, Download
+        </div>
+      </div>
+    </header> -->
+
+    <main>
+      <aside class="panel">
+        <div>
+          <div class="sectionTitle">1) Background (4)</div>
+          <div class="hint">
+            Wine bottles on white background (Stock/Commons).
+          </div>
+          <div class="grid" id="bgGrid"></div>
+        </div>
+
+        <div>
+          <div class="sectionTitle">2) Logo (4)</div>
+          <div class="hint">
+            SVG logos (Google / Microsoft / Facebook / Amazon).
+          </div>
+          <div class="grid" id="logoGrid"></div>
+        </div>
+
+        <div>
+          <div class="sectionTitle">3) Zone (XStart, YStart, XEnd, YEnd)</div>
+          <div class="hint">
+            The grey zone is fixed (not selectable). The logo stays always
+            inside.
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="x1">XStart</label>
+              <input id="x1" type="number" min="0" step="1" value="290" />
+            </div>
+            <div class="field">
+              <label for="y1">YStart</label>
+              <input id="y1" type="number" min="0" step="1" value="250" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="x2">XEnd</label>
+              <input id="x2" type="number" min="0" step="1" value="670" />
+            </div>
+            <div class="field">
+              <label for="y2">YEnd</label>
+              <input id="y2" type="number" min="0" step="1" value="400" />
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn secondary" id="applyZone">Apply Zone</button>
+          </div>
+
+          <div class="row" style="margin-top: 10px">
+            <div class="field">
+              <label for="scale">Logo Size</label>
+              <input id="scale" type="range" min="10" max="200" value="100" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button class="btn" id="download">Download</button>
+        </div>
+      </aside>
+
+      <section class="canvasWrap">
+        <div class="canvasTopBar">
+          <div class="mini"></div>
+          <div class="mini" id="status">ready</div>
+        </div>
+
+        <!-- Fixed aspect ratio canvas: 16:10-ish -->
+        <canvas id="c" width="960" height="600"></canvas>
+      </section>
+    </main>
+
+    <footer></footer>
+
+    <script>
+      // ---------- Config ----------
+      // Backgrounds: wine bottles on white background (Wikimedia upload URLs)
+      const BACKGROUNDS = [
+        {
+          id: "bg_hugel",
+          name: "Bottle 01",
+          url: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/2008_Hugel_Pinot_Blanc_de_Blancs_Cuv%C3%A9e_Les_Amours_%286806527114%29.jpg/960px-2008_Hugel_Pinot_Blanc_de_Blancs_Cuv%C3%A9e_Les_Amours_%286806527114%29.jpg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/2008_Hugel_Pinot_Blanc_de_Blancs_Cuv%C3%A9e_Les_Amours_%286806527114%29.jpg/330px-2008_Hugel_Pinot_Blanc_de_Blancs_Cuv%C3%A9e_Les_Amours_%286806527114%29.jpg",
+        },
+        {
+          id: "bg_capetta",
+          name: "Bottle 02",
+          url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Capetta_Moscato_dolce_%286806534532%29.jpg/960px-Capetta_Moscato_dolce_%286806534532%29.jpg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Capetta_Moscato_dolce_%286806534532%29.jpg/330px-Capetta_Moscato_dolce_%286806534532%29.jpg",
+        },
+        {
+          id: "bg_santero",
+          name: "Bottle 03",
+          url: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/D.O.C.G._Santero_Asti_dolce_%286952646639%29.jpg/960px-D.O.C.G._Santero_Asti_dolce_%286952646639%29.jpg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/D.O.C.G._Santero_Asti_dolce_%286952646639%29.jpg/330px-D.O.C.G._Santero_Asti_dolce_%286952646639%29.jpg",
+        },
+        {
+          id: "bg_dopff",
+          name: "Bottle 04",
+          url: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/2009_Au_Moulin_Dopff_Pinot_Gris_Vieilles_Vignes_%286952636637%29.jpg/960px-2009_Au_Moulin_Dopff_Pinot_Gris_Vieilles_Vignes_%286952636637%29.jpg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/2009_Au_Moulin_Dopff_Pinot_Gris_Vieilles_Vignes_%286952636637%29.jpg/330px-2009_Au_Moulin_Dopff_Pinot_Gris_Vieilles_Vignes_%286952636637%29.jpg",
+        },
+      ];
+
+      // Logos: SVGs (we load the raw SVG and import into Fabric)
+      const LOGOS = [
+        {
+          id: "logo_google",
+          name: "Google",
+          svgUrl:
+            "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/320px-Google_2015_logo.svg.png",
+        },
+        {
+          id: "logo_microsoft",
+          name: "Microsoft",
+          svgUrl:
+            "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/250px-Microsoft_logo.svg.png",
+        },
+        {
+          id: "logo_facebook",
+          name: "Facebook",
+          svgUrl:
+            "https://upload.wikimedia.org/wikipedia/commons/9/93/Facebook_logo_%282023%29.svg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Facebook_logo_%282023%29.svg/330px-Facebook_logo_%282023%29.svg.png",
+        },
+        {
+          id: "logo_amazon",
+          name: "Amazon",
+          svgUrl:
+            "https://upload.wikimedia.org/wikipedia/commons/0/06/Amazon_2024.svg",
+          thumb:
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Amazon_2024.svg/330px-Amazon_2024.svg.png",
+        },
+      ];
+
+      // ---------- State ----------
+      const canvas = new fabric.Canvas("c", {
+        preserveObjectStacking: true,
+        selection: false,
+      });
+
+      let zoneRect = null; // grey overlay zone (not selectable)
+      let logoObj = null; // the movable/scalable logo group
+      let activeBgId = null;
+      let activeLogoId = null;
+
+      const statusEl = document.getElementById("status");
+
+      function setStatus(msg) {
+        statusEl.textContent = msg;
+      }
+
+      // ---------- UI render ----------
+      function renderGrid(containerId, items, onClick, activeGetter) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = "";
+        items.forEach((item) => {
+          const card = document.createElement("div");
+          card.className =
+            "card" + (activeGetter() === item.id ? " active" : "");
+          card.addEventListener("click", () => onClick(item));
+
+          const thumb = document.createElement("div");
+          thumb.className = "thumb";
+          const img = document.createElement("img");
+          img.src = item.thumb;
+          img.alt = item.name;
+          thumb.appendChild(img);
+
+          const label = document.createElement("div");
+          label.className = "label";
+          label.innerHTML = `<span>${item.name}</span><span class="pill">select</span>`;
+
+          card.appendChild(thumb);
+          card.appendChild(label);
+          el.appendChild(card);
+        });
+      }
+
+      // ---------- Zone helpers ----------
+      function getZoneFromInputs() {
+        const x1 = Number(document.getElementById("x1").value);
+        const y1 = Number(document.getElementById("y1").value);
+        const x2 = Number(document.getElementById("x2").value);
+        const y2 = Number(document.getElementById("y2").value);
+
+        const left = Math.min(x1, x2);
+        const top = Math.min(y1, y2);
+        const width = Math.max(1, Math.abs(x2 - x1));
+        const height = Math.max(1, Math.abs(y2 - y1));
+
+        return { left, top, width, height };
+      }
+
+      function applyZone() {
+        const z = getZoneFromInputs();
+
+        // clamp zone to canvas bounds
+        const clamped = {
+          left: Math.max(0, Math.min(z.left, canvas.getWidth() - 1)),
+          top: Math.max(0, Math.min(z.top, canvas.getHeight() - 1)),
+          width: Math.max(1, Math.min(z.width, canvas.getWidth() - z.left)),
+          height: Math.max(1, Math.min(z.height, canvas.getHeight() - z.top)),
+        };
+
+        if (!zoneRect) {
+          zoneRect = new fabric.Rect({
+            left: clamped.left,
+            top: clamped.top,
+            width: clamped.width,
+            height: clamped.height,
+            fill: "rgba(0,0,0,0.06)",
+            stroke: "rgba(0,0,0,0.18)",
+            strokeWidth: 1,
+            selectable: false,
+            evented: false,
+            absolutePositioned: true,
+          });
+          canvas.add(zoneRect);
+          zoneRect.moveTo(999999); // always above background (but below logo will be handled below)
+        } else {
+          zoneRect.set(clamped);
+        }
+
+        // Keep zone above background
+        if (zoneRect) zoneRect.moveTo(1);
+
+        // Update clipping + constraints for logo
+        updateLogoClipAndClamp(true);
+
+        canvas.requestRenderAll();
+        setStatus("zone aktualisiert");
+      }
+
+      function zoneBounds() {
+        if (!zoneRect)
+          return {
+            left: 0,
+            top: 0,
+            right: canvas.getWidth(),
+            bottom: canvas.getHeight(),
+          };
+        return {
+          left: zoneRect.left,
+          top: zoneRect.top,
+          right: zoneRect.left + zoneRect.width,
+          bottom: zoneRect.top + zoneRect.height,
+        };
+      }
+
+      // ---------- Background ----------
+      function setBackground(bg) {
+        setStatus("lade hintergrund…");
+        activeBgId = bg.id;
+        renderAllGrids();
+
+        fabric.Image.fromURL(
+          bg.url,
+          (img) => {
+            const cw = canvas.getWidth(),
+              ch = canvas.getHeight();
+
+            // Scale to cover canvas (contain would show borders; cover looks more mockup-like)
+            const scale = Math.max(cw / img.width, ch / img.height);
+            img.set({
+              originX: "center",
+              originY: "center",
+              left: cw / 2,
+              top: ch / 2,
+              selectable: false,
+              evented: false,
+            });
+            img.scale(scale);
+
+            canvas.setBackgroundImage(img, () => {
+              // Keep zone visible above background
+              if (zoneRect) zoneRect.moveTo(1);
+              if (logoObj) logoObj.moveTo(2);
+              canvas.requestRenderAll();
+              setStatus("ready");
+            });
+          },
+          { crossOrigin: "anonymous" },
+        );
+      }
+
+      // ---------- Logo (SVG) ----------
+      async function loadSvgAsFabricObject(svgUrl) {
+        const res = await fetch(svgUrl, { mode: "cors" });
+        const svgText = await res.text();
+
+        return new Promise((resolve) => {
+          fabric.loadSVGFromString(svgText, (objects, options) => {
+            const group = fabric.util.groupSVGElements(objects, options);
+
+            // Make it feel like a "logo image"
+            group.set({
+              originX: "center",
+              originY: "center",
+              hasRotatingPoint: false,
+              lockRotation: true,
+              transparentCorners: true,
+              cornerStyle: "circle",
+              cornerSize: 10,
+              borderColor: "rgba(26,26,26,0.35)",
+              cornerColor: "rgba(26,26,26,0.55)",
+              cornerStrokeColor: "rgba(255,255,255,0.9)",
+              padding: 4,
+            });
+
+            resolve(group);
+          });
+        });
+      }
+
+      async function setLogo(logo) {
+        setStatus("lade logo…");
+        activeLogoId = logo.id;
+        renderAllGrids();
+
+        try {
+          const obj = await loadSvgAsFabricObject(logo.svgUrl);
+
+          // remove old logo
+          if (logoObj) {
+            canvas.remove(logoObj);
+            logoObj = null;
+          }
+
+          logoObj = obj;
+
+          // Initial placement: centered in zone, scaled to ~80% of zone width
+          const z = zoneRect
+            ? zoneRect
+            : new fabric.Rect({ left: 290, top: 250, width: 380, height: 150 });
+          const targetW = (z.width || 380) * 0.8;
+
+          const baseScale = targetW / (logoObj.width || 1);
+          logoObj.scale(baseScale);
+
+          logoObj.set({
+            left: (z.left || 0) + (z.width || 380) / 2,
+            top: (z.top || 0) + (z.height || 160) / 2,
+            selectable: true,
+            evented: true,
+            lockUniScaling: true,
+          });
+
+          // clip + clamp
+          updateLogoClipAndClamp(true);
+
+          canvas.add(logoObj);
+
+          // stacking: background (0), zone (1), logo (2)
+          if (zoneRect) zoneRect.moveTo(1);
+          logoObj.moveTo(2);
+
+          canvas.setActiveObject(logoObj);
+          canvas.requestRenderAll();
+          setStatus("ready");
+        } catch (e) {
+          console.error(e);
+          setStatus("logo konnte nicht geladen werden");
+        }
+      }
+
+      function updateLogoClipAndClamp(forceCenterIfOut = false) {
+        if (!logoObj || !zoneRect) return;
+
+        // Clip to zone (absolute coordinates)
+        logoObj.clipPath = new fabric.Rect({
+          left: zoneRect.left,
+          top: zoneRect.top,
+          width: zoneRect.width,
+          height: zoneRect.height,
+          absolutePositioned: true,
+        });
+
+        // Optionally ensure inside right away
+        clampLogoInsideZone(forceCenterIfOut);
+
+        // keep on top
+        logoObj.moveTo(2);
+      }
+
+      function clampLogoInsideZone(forceCenterIfOut = false) {
+        if (!logoObj || !zoneRect) return;
+
+        const zb = zoneBounds();
+
+        // Get current bounding box (after transform)
+        const br = logoObj.getBoundingRect(true, true);
+
+        // If it's way out and forceCenter, just center it
+        if (forceCenterIfOut) {
+          const outside =
+            br.left > zb.right ||
+            br.left + br.width < zb.left ||
+            br.top > zb.bottom ||
+            br.top + br.height < zb.top;
+          if (outside) {
+            logoObj.set({
+              left: (zb.left + zb.right) / 2,
+              top: (zb.top + zb.bottom) / 2,
+            });
+            logoObj.setCoords();
+            return;
+          }
+        }
+
+        let dx = 0,
+          dy = 0;
+
+        if (br.left < zb.left) dx = zb.left - br.left;
+        if (br.left + br.width > zb.right) dx = zb.right - (br.left + br.width);
+
+        if (br.top < zb.top) dy = zb.top - br.top;
+        if (br.top + br.height > zb.bottom)
+          dy = zb.bottom - (br.top + br.height);
+
+        if (dx !== 0 || dy !== 0) {
+          logoObj.left += dx;
+          logoObj.top += dy;
+          logoObj.setCoords();
+        }
+      }
+
+      // Keep logo inside zone during move/scale
+      canvas.on("object:moving", (e) => {
+        if (e.target === logoObj) {
+          clampLogoInsideZone(false);
+        }
+      });
+
+      canvas.on("object:scaling", (e) => {
+        if (e.target === logoObj) {
+          // If scaling makes it exceed zone, clamp and (soft) limit scale by snapping back
+          clampLogoInsideZone(false);
+
+          // additionally ensure it can never become larger than zone in either direction
+          const zb = zoneBounds();
+          const br = logoObj.getBoundingRect(true, true);
+
+          const maxW = zb.right - zb.left;
+          const maxH = zb.bottom - zb.top;
+
+          if (br.width > maxW || br.height > maxH) {
+            // compute a safe scale factor back
+            const wRatio = maxW / br.width;
+            const hRatio = maxH / br.height;
+            const ratio = Math.min(wRatio, hRatio) * 0.98; // tiny padding
+            logoObj.scale(logoObj.scaleX * ratio);
+            logoObj.setCoords();
+            clampLogoInsideZone(false);
+          }
+        }
+      });
+
+      // Slider controls logo scale (uniform)
+      const scaleEl = document.getElementById("scale");
+      let sliderBaseScale = null;
+
+      function syncSliderToLogo() {
+        if (!logoObj) return;
+        // treat current scale as 100
+        sliderBaseScale = logoObj.scaleX || 1;
+        scaleEl.value = 100;
+      }
+
+      scaleEl.addEventListener("input", () => {
+        if (!logoObj) return;
+        if (!sliderBaseScale) sliderBaseScale = logoObj.scaleX || 1;
+
+        const pct = Number(scaleEl.value) / 100;
+        logoObj.scale(sliderBaseScale * pct);
+        logoObj.setCoords();
+        clampLogoInsideZone(false);
+        canvas.requestRenderAll();
+      });
+
+      // When user selects logo, reset slider baseline
+      function afterLogoChange() {
+        sliderBaseScale = null;
+        syncSliderToLogo();
+      }
+
+      // ---------- Download ----------
+      document.getElementById("download").addEventListener("click", () => {
+        // Export both layers (background + zone overlay + logo).
+        // If you don't want the grey zone in the export, uncomment the hide/show lines below.
+        //
+        // const wasVisible = zoneRect?.visible;
+        // if (zoneRect) zoneRect.visible = false;
+
+        const dataURL = canvas.toDataURL({
+          format: "png",
+          quality: 1,
+          multiplier: 2,
+        });
+
+        // if (zoneRect) zoneRect.visible = wasVisible;
+
+        const a = document.createElement("a");
+        a.href = dataURL;
+        a.download = "mockup.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      // ---------- Zone apply button ----------
+      document.getElementById("applyZone").addEventListener("click", () => {
+        applyZone();
+        // after changing zone, re-baseline slider so "100" still feels normal
+        sliderBaseScale = null;
+        syncSliderToLogo();
+      });
+
+      // ---------- Render + init ----------
+      function renderAllGrids() {
+        renderGrid(
+          "bgGrid",
+          BACKGROUNDS,
+          (bg) => setBackground(bg),
+          () => activeBgId,
+        );
+        renderGrid(
+          "logoGrid",
+          LOGOS,
+          async (logo) => {
+            await setLogo(logo);
+            afterLogoChange();
+          },
+          () => activeLogoId,
+        );
+      }
+
+      // init
+      (function init() {
+        renderAllGrids();
+
+        // default zone
+        applyZone();
+
+        // default selections
+        setBackground(BACKGROUNDS[0]);
+        setLogo(LOGOS[0]).then(afterLogoChange);
+
+        // make sure zone is not selectable
+        canvas.defaultCursor = "default";
+      })();
+    </script>
+  </body>
+</html>
